@@ -1,0 +1,47 @@
+# Builds the open-source skia-python package for Windows with Clang. The ready-made package is compiled by Visual C++, which draws many times slower.
+name: Skia for Windows
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: [".github/workflows/skia.yml"] }
+permissions: { contents: write }
+concurrency: { group: skia, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: kyamagu/skia-python, ref: v144.1, submodules: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - id: libs
+        uses: actions/cache/restore@v4
+        with: { path: skia, key: skia-144.1-clang-1 }
+      - name: Skia with Clang
+        if: steps.libs.outputs.cache-hit != 'true'
+        run: |
+          ls "/c/Program Files/LLVM/bin/clang-cl.exe" && "/c/Program Files/LLVM/bin/clang-cl.exe" --version
+          export EXTRA_ARGS='clang_win="C:/Program Files/LLVM"'
+          bash scripts/build_Windows.sh 2>&1 | tee "$RUNNER_TEMP/skia.log" | awk 'NR%60==0||/rror/' ; test -f skia/out/Release/skia.lib; ls -la skia/out/Release/*.lib
+      - if: steps.libs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: skia, key: skia-144.1-clang-1 }
+      - name: Python package
+        run: python -m pip install -q setuptools wheel pybind11 numpy && python -m pip wheel . --no-deps --no-build-isolation -w wheelhouse 2>&1 | tee "$RUNNER_TEMP/wheel.log" | tail -30; ls -la wheelhouse/*.whl
+      - name: Time it against the ready-made package
+        run: |
+          cat > "$RUNNER_TEMP/t.py" <<'P'
+          import time, numpy as np, skia
+          a = np.random.randint(0, 255, (1920, 1080, 4), np.uint8); a[..., 3] = 255; b = np.zeros((1920, 1080, 4), np.uint8); s = skia.Surface(b, colorType=skia.kRGBA_8888_ColorType); c = s.getCanvas(); im = skia.Image.fromarray(a, colorType=skia.kRGBA_8888_ColorType)
+          def T(n, f, k=15):
+              f(); t = time.perf_counter(); [f() for _ in range(k)]; print(f"  {n}: {(time.perf_counter() - t) / k * 1000:.1f} ms")
+          T("image", lambda: c.drawImage(im, 0, 0)); T("image scaled", lambda: c.drawImageRect(im, skia.Rect(0, 0, 1080, 1920), skia.Rect(-20, -20, 1110, 1970), skia.SamplingOptions(skia.FilterMode.kLinear)))
+          T("blur", lambda: c.drawCircle(540, 700, 380, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=16, Color=0xFFFFB45E, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 24)))); T("gradient", lambda: c.drawRect(skia.Rect(0, 0, 1080, 1920), skia.Paint(Shader=skia.GradientShader.MakeRadial((540, 700), 900, [0x80FFB45E, 0x00000000]))))
+          P
+          cd "$RUNNER_TEMP"; { python -m pip install -q "skia-python==144.1"; echo "ready-made"; python t.py; python -m pip install -q --force-reinstall --no-deps "$GITHUB_WORKSPACE"/wheelhouse/*.whl; echo "clang"; python t.py; } 2>&1 | tee speed.txt
+      - name: Hand over
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/out"; mkdir -p "$d"; cp wheelhouse/*.whl "$d" 2>/dev/null || true; for f in speed.txt wheel.log; do cp "$RUNNER_TEMP/$f" "$d" 2>/dev/null || true; done; tail -c 60000 "$RUNNER_TEMP/skia.log" > "$d/skia.log" 2>/dev/null || true
+          cd "$d"; git init -q -b skia-windows; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com; git config core.autocrlf false; git add -A; git commit -qm "skia-python 144.1 for Windows, built with Clang" --allow-empty; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" skia-windows
