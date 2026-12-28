@@ -1,0 +1,1 @@
+skia-python 144.1 for Windows and Python 3.13, built from the unchanged source at https://github.com/kyamagu/skia-python with the Clang compiler (see .github/workflows/skia.yml). It draws several times faster than the ready-made package, which is built with Visual C++. SHA-256: `16eb68f52cad601597ffec524129b0df90842977f272af9ab3409ff4f578a48b`
