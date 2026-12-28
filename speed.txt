@@ -1,0 +1,10 @@
+ready-made
+  image: 117.5 ms
+  image scaled: 203.8 ms
+  blur: 40.5 ms
+  gradient: 115.0 ms
+clang
+  image: 10.5 ms
+  image scaled: 20.2 ms
+  blur: 8.4 ms
+  gradient: 9.6 ms

@@ -1,0 +1,39 @@
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+  C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\setuptools\dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: BSD License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+Building wheels for collected packages: skia-python
+  Building wheel for skia-python (pyproject.toml): started
+  Building wheel for skia-python (pyproject.toml): still running...
+  Building wheel for skia-python (pyproject.toml): still running...
+  Building wheel for skia-python (pyproject.toml): still running...
+  Building wheel for skia-python (pyproject.toml): still running...
+  Building wheel for skia-python (pyproject.toml): finished with status 'done'
+  C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\site-packages\setuptools\dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: BSD License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  Created wheel for skia-python: filename=skia_python-144.1-cp313-cp313-win_amd64.whl size=11591011 sha256=16eb68f52cad601597ffec524129b0df90842977f272af9ab3409ff4f578a48b
+  Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-se221_a0\wheels\09\69\0a\c8e36ee391a6bbd48b8b3321c275922376b03f9785fb1a50e8
+Successfully built skia-python
